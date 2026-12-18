@@ -575,7 +575,7 @@
       <button class="btn btn-icon" id="btn-next-vid" onclick="stepVideo(1)" title="下一条视频">›</button>
     </div>
     <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-      <button class="btn" id="btn-video-preview" onclick="openVideoPreview()">▶ 原片 (1.2MB)</button>
+      <button class="btn" id="btn-video-preview" onclick="openVideoPreview()">▶ 原片预览</button>
       <div class="view-switch">
         <button class="view-btn active" data-view="grid" onclick="setView('grid')">▦ 网格概览</button>
         <button class="view-btn" data-view="list" onclick="setView('list')">☰ 详细分镜</button>
@@ -1053,7 +1053,7 @@ function openVideoPreview() {
   const src = `./media/${currentVideoId}_preview.mp4`;
   const v = document.getElementById("preview-video");
   const meta = MANIFEST.find(m => m.id === currentVideoId);
-  document.getElementById("video-modal-title").textContent = `${meta ? meta.title : "原片预览"} (1.2 MB 轻量版)`;
+  document.getElementById("video-modal-title").textContent = `${meta ? meta.title : "原片预览"} (轻量压缩版)`;
   if (v.getAttribute("src") !== src) v.setAttribute("src", src);
   document.getElementById("video-modal-backdrop").classList.add("open");
   v.play().catch(() => {});
