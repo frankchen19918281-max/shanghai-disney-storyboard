@@ -575,6 +575,7 @@
       <button class="btn btn-icon" id="btn-next-vid" onclick="stepVideo(1)" title="下一条视频">›</button>
     </div>
     <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+      <button class="btn" id="btn-video-preview" onclick="openVideoPreview()">▶ 原片 (1.2MB)</button>
       <div class="view-switch">
         <button class="view-btn active" data-view="grid" onclick="setView('grid')">▦ 网格概览</button>
         <button class="view-btn" data-view="list" onclick="setView('list')">☰ 详细分镜</button>
@@ -627,6 +628,19 @@
   </div>
   <div class="drawer-list" id="drawer-list"></div>
 </aside>
+
+<!-- Video Preview Modal -->
+<div class="modal-backdrop" id="video-modal-backdrop" onclick="if(event.target===this) closeVideoPreview()">
+  <div class="modal" style="width:min(540px,100%);">
+    <div class="modal-head">
+      <strong id="video-modal-title">原片压缩预览</strong>
+      <button class="btn" onclick="closeVideoPreview()">✕</button>
+    </div>
+    <div style="background:#000; display:flex; justify-content:center; padding:8px;">
+      <video id="preview-video" controls playsinline style="max-width:100%; max-height:72vh; border-radius:8px;"></video>
+    </div>
+  </div>
+</div>
 
 <!-- Shot Detail Modal -->
 <div class="modal-backdrop" id="modal-backdrop" onclick="if(event.target===this) closeModal()">
@@ -741,6 +755,7 @@ async function renderMain() {
     document.getElementById("spec-wrap").style.display = "none";
     document.getElementById("btn-prev-vid").style.display = "none";
     document.getElementById("btn-next-vid").style.display = "none";
+    document.getElementById("btn-video-preview").style.display = "none";
 
     const allVids = await loadAllVideos();
     const allShots = [];
@@ -766,6 +781,7 @@ async function renderMain() {
   document.getElementById("spec-wrap").style.display = "block";
   document.getElementById("btn-prev-vid").style.display = "inline-flex";
   document.getElementById("btn-next-vid").style.display = "inline-flex";
+  document.getElementById("btn-video-preview").style.display = "inline-flex";
 
   const vid = await loadVideoScript(currentVideoId);
   document.getElementById("header-title").textContent = vid.title;
@@ -1031,6 +1047,22 @@ function stepModal(delta) {
 
 function closeModal() {
   document.getElementById("modal-backdrop").classList.remove("open");
+}
+
+function openVideoPreview() {
+  const src = `./media/${currentVideoId}_preview.mp4`;
+  const v = document.getElementById("preview-video");
+  const meta = MANIFEST.find(m => m.id === currentVideoId);
+  document.getElementById("video-modal-title").textContent = `${meta ? meta.title : "原片预览"} (1.2 MB 轻量版)`;
+  if (v.getAttribute("src") !== src) v.setAttribute("src", src);
+  document.getElementById("video-modal-backdrop").classList.add("open");
+  v.play().catch(() => {});
+}
+
+function closeVideoPreview() {
+  const v = document.getElementById("preview-video");
+  v.pause();
+  document.getElementById("video-modal-backdrop").classList.remove("open");
 }
 
 function copyText(text) {
